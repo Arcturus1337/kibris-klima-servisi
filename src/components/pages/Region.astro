@@ -1,0 +1,119 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../Icon.astro';
+import { site, telLink, whatsappLink, type Bolge } from '../../data/site';
+import { dil, bolgeCiftleri, type Lang } from '../../data/i18n';
+
+interface Props { lang: Lang; b: Bolge }
+const { lang, b } = Astro.props;
+const { t, yol, hizmetler, bolgeler } = dil(lang);
+const diger = bolgeler.filter((x) => x.slug !== b.slug);
+
+const schema: Record<string, unknown>[] = [
+  {
+    '@type': 'Service',
+    name: t.bolgeBaslik(b),
+    serviceType: lang === 'en' ? 'Air conditioning service' : 'Klima servisi',
+    description: b.aciklama,
+    url: new URL(yol.bolge(b), Astro.site).href,
+    inLanguage: lang,
+    provider: { '@id': `${site.url}/#isletme` },
+    areaServed: { '@type': 'City', name: b.ad },
+  },
+];
+if (b.sss?.length) {
+  schema.push({
+    '@type': 'FAQPage',
+    mainEntity: b.sss.map((s) => ({
+      '@type': 'Question',
+      name: s.soru,
+      acceptedAnswer: { '@type': 'Answer', text: s.cevap },
+    })),
+  });
+}
+---
+<Base
+  lang={lang}
+  title={t.bolgeTitle(b)}
+  description={b.aciklama}
+  alternates={bolgeCiftleri(b.key!)}
+  crumbs={[{ ad: t.menu.bolgeler, yol: yol.bolgeler }, { ad: b.ad, yol: yol.bolge(b) }]}
+  schema={schema}
+>
+  <section class="section">
+    <div class="wrap split">
+      <div class="prose">
+        <h1>{t.bolgeBaslik(b)}</h1>
+        {b.giris.map((p) => <p>{p}</p>)}
+        <div class="btn-row">
+          <a class="btn btn--call" href={telLink}><Icon name="phone" />{site.telefonGorunen}</a>
+          <a class="btn btn--wa" href={whatsappLink(t.waBolge(b))} rel="noopener"><Icon name="whatsapp" />{t.waYaz}</a>
+        </div>
+      </div>
+      <aside class="panel panel--dark">
+        <h2>{b.yerelNot.baslik}</h2>
+        <p>{b.yerelNot.metin}</p>
+      </aside>
+    </div>
+  </section>
+
+  {b.sorunlar && b.sorunlar.length > 0 && (
+    <section class="section section--ice">
+      <div class="wrap">
+        <h2>{t.bolgedeSorunlar(b)}</h2>
+        <div class="issues">
+          {b.sorunlar.map((s) => (
+            <div>
+              <h3>{s.baslik}</h3>
+              <p>{s.metin}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="wrap">
+      <h2>{t.bolgedeHizmetler(b)}</h2>
+      <div class="grid" style="margin-top:1.5rem">
+        {hizmetler.map((h) => (
+          <a class="card" href={yol.hizmet(h)}>
+            <h3>{h.ad}</h3>
+            <p>{h.ozet}</p>
+            <span class="card__more">{t.detay}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {b.sss && b.sss.length > 0 && (
+    <section class="section section--ice">
+      <div class="wrap">
+        <h2>{t.bolgeSss(b)}</h2>
+        <div class="faq">
+          {b.sss.map((s) => (
+            <details>
+              <summary>{s.soru}</summary>
+              <p>{s.cevap}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="wrap">
+      <h2>{t.bolgedeYerler(b)}</h2>
+      <ul class="chips">{b.mahalleler.map((m) => <li>{m}</li>)}</ul>
+      <p style="margin-top:1.25rem;color:var(--ink-soft)">{t.yerlerNot(b)}</p>
+
+      <h2 style="margin-top:2.5rem">{t.digerBolgeler}</h2>
+      <ul class="chips">
+        {diger.map((d) => <li><a href={yol.bolge(d)}>{t.bolgeLink(d)}</a></li>)}
+      </ul>
+    </div>
+  </section>
+</Base>

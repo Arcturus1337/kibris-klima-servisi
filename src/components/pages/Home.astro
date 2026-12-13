@@ -1,0 +1,225 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../Icon.astro';
+import { site, telLink, whatsappLink } from '../../data/site';
+import { dil, sabitCiftler, type Lang } from '../../data/i18n';
+import { yazilar } from '../../data/blog';
+import { Image } from 'astro:assets';
+import Gallery from '../Gallery.astro';
+import { kapak, altMetin } from '../../data/fotograflar';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const { t, yol, hizmetler, bolgeler } = dil(lang);
+const adlar = bolgeler.map((b) => b.ad).join(', ');
+
+const m = {
+  tr: {
+    title: 'Kıbrıs Klima Servisi | Montaj, Bakım, Tamir ve Gaz Dolumu',
+    eyebrow: 'Kuzey Kıbrıs geneli yerinde servis',
+    h1a: 'Kıbrıs',
+    h1b: 'Klima Servisi',
+    lead: 'Klima montajı, bakımı, arıza onarımı ve gaz dolumu. Lefkoşa’dan Girne’ye, Gazimağusa’dan Lefke’ye evinize ve iş yerinize geliyoruz.',
+    ticks: ['Onarımdan önce arıza ve maliyet bilgisi', 'Vakumlu montaj ve kaçak testi', 'Tüm marka split ve inverter klimalar'],
+    art: 'Duvar tipi klima çizimi',
+    hizE: 'Hizmetler',
+    hizH: 'Klimanız için ihtiyacınız olan her şey',
+    hizL: 'Yeni cihaz kurulumundan sezonluk bakıma, arıza tespitinden taşınmaya kadar.',
+    nasE: 'Nasıl çalışıyoruz',
+    nasH: 'Aramanızdan teslime dört adım',
+    adimlar: [
+      ['Arayın veya yazın', 'Cihazın markasını, bölgenizi ve sorunu iletin.'],
+      ['Randevu', 'Size uygun gün ve saat aralığını belirleyelim.'],
+      ['Yerinde tespit', 'Ölçüm yapar, yapılacak işi ve maliyeti açıklarız.'],
+      ['İşlem ve test', 'Onayınızla işlemi yapar, cihazı çalıştırıp teslim ederiz.'],
+    ],
+    bolE: 'Servis bölgeleri',
+    bolH: 'Kuzey Kıbrıs’ın altı ilçesine servis',
+    bolL: 'Bulunduğunuz bölgeyi seçin; o bölgeye özel bilgileri ve servis verdiğimiz yerleşimleri görün.',
+    yorE: 'Müşteri yorumları',
+    yorH: 'Müşterilerimiz ne diyor?',
+    sssE: 'Sık sorulanlar',
+    sssH: 'Merak edilenler',
+    sss: [
+      ['Hangi bölgelere servis veriyorsunuz?', `Kuzey Kıbrıs genelinde ${adlar} ve çevre köylere yerinde servis veriyoruz.`],
+      ['Servis çağırmak için ne yapmam gerekiyor?', 'Telefonla aramanız veya WhatsApp’tan yazmanız yeterli. Cihazın markasını, bulunduğunuz bölgeyi ve yaşadığınız sorunu iletirseniz uygun bir zaman belirleriz.'],
+      ['Klima bakımı ne zaman yaptırılmalı?', 'En uygun zaman, yaz sezonu başlamadan önceki ilkbahar aylarıdır. Klimayı kışın ısıtmada da kullanıyorsanız sonbaharda ikinci bir kontrol faydalı olur.'],
+      ['Klimama gaz basılması gerekiyor mu?', 'Sağlıklı bir klimada gaz eksilmez. Soğutma zayıfladıysa önce nedenini ölçümle belirlemek gerekir; gaz eksikse sistemde kaçak vardır ve önce o giderilmelidir.'],
+    ],
+  },
+  en: {
+    title: 'Air Conditioning Service in North Cyprus | Kıbrıs Klima',
+    eyebrow: 'On-site service across North Cyprus',
+    h1a: 'Air Conditioning Service',
+    h1b: 'in North Cyprus',
+    lead: 'Air conditioner installation, servicing, repair and regas. From Nicosia to Kyrenia, Famagusta to Lefke, we come to your home or business.',
+    ticks: ['Fault and cost explained before any repair', 'Vacuumed, leak-tested installations', 'All brands of split and inverter units'],
+    art: 'Drawing of a wall-mounted air conditioner',
+    hizE: 'Services',
+    hizH: 'Everything your air conditioner needs',
+    hizL: 'From new installations to seasonal servicing, fault finding and relocation.',
+    nasE: 'How we work',
+    nasH: 'Four steps from your call to handover',
+    adimlar: [
+      ['Call or message', 'Tell us the brand, your area and the problem.'],
+      ['Appointment', 'We agree a day and time window that suits you.'],
+      ['On-site diagnosis', 'We measure, then explain the work and the cost.'],
+      ['Work and test', 'With your approval we do the work and test the unit running.'],
+    ],
+    bolE: 'Service areas',
+    bolH: 'Covering all six districts of North Cyprus',
+    bolL: 'Choose your area for local information and the places we cover.',
+    yorE: 'Customer reviews',
+    yorH: 'What our customers say',
+    sssE: 'FAQ',
+    sssH: 'Common questions',
+    sss: [
+      ['Which areas do you cover?', `We provide on-site service across North Cyprus: ${adlar} and the surrounding villages.`],
+      ['How do I book a visit?', 'Call or send a WhatsApp message. Tell us the brand of the unit, where you are and what is wrong, and we will arrange a time.'],
+      ['When should an air conditioner be serviced?', 'Spring is best, before the summer season starts. If you also heat with the unit in winter, a second check in autumn is worthwhile.'],
+      ['Does my air conditioner need regassing?', 'A healthy unit does not lose refrigerant. If cooling has weakened, the cause should be found by measurement first; if the charge is low there is a leak, and that needs fixing before any top-up.'],
+    ],
+  },
+}[lang];
+
+const schema = [{ '@type': 'WebSite', '@id': `${site.url}/#website`, url: site.url, name: site.ad, inLanguage: ['tr', 'en'] }];
+---
+<Base lang={lang} title={m.title} description={t.siteAciklama} alternates={sabitCiftler.ana} schema={schema}>
+  <section class="hero">
+    <div class="wrap hero__grid">
+      <div>
+        <span class="eyebrow">{m.eyebrow}</span>
+        <h1>{m.h1a} <span>{m.h1b}</span></h1>
+        <p class="lead">{m.lead}</p>
+        <div class="btn-row">
+          <a class="btn btn--call" href={telLink}><Icon name="phone" />{site.telefonGorunen}</a>
+          <a class="btn btn--wa" href={whatsappLink(t.waMesaj)} rel="noopener"><Icon name="whatsapp" />{t.waYaz}</a>
+        </div>
+        <ul class="ticks">{m.ticks.map((x) => <li>{x}</li>)}</ul>
+      </div>
+      {kapak ? (
+        <Image
+          class="hero__photo"
+          src={kapak.src}
+          alt={altMetin(kapak.ad, lang, 1)}
+          widths={[480, 800, 1200]}
+          sizes="(min-width: 860px) 480px, 100vw"
+          width={1200}
+          height={900}
+          fit="cover"
+          loading="eager"
+          fetchpriority="high"
+        />
+      ) : (
+        <svg class="hero__art" viewBox="0 0 420 320" role="img" aria-label={m.art}>
+          <rect x="30" y="40" width="360" height="110" rx="22" fill="#fff" stroke="#0b2a3c" stroke-width="4" />
+          <rect x="30" y="118" width="360" height="32" rx="14" fill="#d6e4ea" stroke="#0b2a3c" stroke-width="4" />
+          <circle cx="352" cy="78" r="6" fill="#0b6f8c" />
+          <rect x="60" y="72" width="150" height="10" rx="5" fill="#d6e4ea" />
+          <g fill="none" stroke="#0b6f8c" stroke-width="5" stroke-linecap="round">
+            <path d="M95 180c-14 22 14 34 0 58s14 32 0 54" />
+            <path d="M165 180c-14 22 14 34 0 58s14 32 0 54" opacity=".75" />
+            <path d="M235 180c-14 22 14 34 0 58s14 32 0 54" />
+            <path d="M305 180c-14 22 14 34 0 58s14 32 0 54" opacity=".75" />
+          </g>
+        </svg>
+      )}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <span class="eyebrow">{m.hizE}</span>
+      <h2>{m.hizH}</h2>
+      <p class="lead">{m.hizL}</p>
+      <div class="grid" style="margin-top:2rem">
+        {hizmetler.map((h) => (
+          <a class="card" href={yol.hizmet(h)}>
+            <h3>{h.ad}</h3>
+            <p>{h.ozet}</p>
+            <span class="card__more">{t.detay}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Gallery lang={lang} limit={6} />
+
+  <section class="section section--ice">
+    <div class="wrap">
+      <span class="eyebrow">{m.nasE}</span>
+      <h2>{m.nasH}</h2>
+      <ol class="steps">
+        {m.adimlar.map(([a, d]) => <li><strong>{a}</strong><span>{d}</span></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <span class="eyebrow">{m.bolE}</span>
+      <h2>{m.bolH}</h2>
+      <p class="lead">{m.bolL}</p>
+      <div class="grid" style="margin-top:2rem">
+        {bolgeler.map((b) => (
+          <a class="card" href={yol.bolge(b)}>
+            <h3>{t.bolgeLink(b)}</h3>
+            <p>{b.mahalleler.slice(0, 4).join(', ')} {t.veCevresi}</p>
+            <span class="card__more">{t.bolgeSayfasi}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {lang === 'tr' && yazilar.length > 0 && (
+    <section class="section section--ice">
+      <div class="wrap">
+        <span class="eyebrow">Blog</span>
+        <h2>Klima rehberleri</h2>
+        <div class="grid" style="margin-top:1.5rem">
+          {yazilar.slice(0, 4).map((y) => (
+            <a class="card" href={y.yol}>
+              <h3>{y.baslik}</h3>
+              <p>{y.aciklama}</p>
+              <span class="card__more">Yazıyı oku →</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {site.yorumlar.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <span class="eyebrow">{m.yorE}</span>
+        <h2>{m.yorH}</h2>
+        <div class="quotes">
+          {site.yorumlar.map((y) => (
+            <figure>
+              <blockquote>{y.metin}</blockquote>
+              <figcaption>{y.ad} <span>· {y.bolge}</span></figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class={`section ${(lang === 'tr') !== (site.yorumlar.length > 0) ? '' : 'section--ice'}`}>
+    <div class="wrap">
+      <span class="eyebrow">{m.sssE}</span>
+      <h2>{m.sssH}</h2>
+      <div class="faq">
+        {m.sss.map(([s, c]) => (
+          <details>
+            <summary>{s}</summary>
+            <p>{c}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>

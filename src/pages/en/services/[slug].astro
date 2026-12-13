@@ -1,0 +1,10 @@
+---
+import Service from '../../../components/pages/Service.astro';
+import { dil } from '../../../data/i18n';
+
+export function getStaticPaths() {
+  return dil('en').hizmetler.map((h) => ({ params: { slug: h.slug }, props: { h } }));
+}
+const { h } = Astro.props;
+---
+<Service lang="en" h={h} />

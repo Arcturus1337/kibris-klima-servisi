@@ -1,0 +1,113 @@
+---
+import Base from '../../layouts/Base.astro';
+import { site } from '../../data/site';
+import { dil, sabitCiftler, type Lang } from '../../data/i18n';
+import Gallery from '../Gallery.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const { t, yol, hizmetler, bolgeler } = dil(lang);
+
+const m = {
+  tr: {
+    title: 'Hakkımızda – Kıbrıs Klima Servisi',
+    desc: 'Kıbrıs Klima Servisi kimdir, nasıl çalışır? Kuzey Kıbrıs genelinde klima montajı, bakımı ve onarımında izlediğimiz çalışma ilkeleri.',
+    h1: 'Hakkımızda',
+    giris: [
+      'Kıbrıs Klima Servisi, Kuzey Kıbrıs genelinde ev ve iş yerlerine yerinde klima servisi veren bir işletmedir. Yeni cihaz montajından sezonluk bakıma, arıza onarımından gaz dolumuna ve taşınma sırasında sökme takmaya kadar klimayla ilgili işlerin tamamını yapıyoruz.',
+      'Adanın iklimi klimalar için zorludur: iç kesimlerde 40 °C’yi aşan kuru sıcak ve toz, sahilde yüksek nem ve tuzlu hava. Aynı cihaz Lefkoşa’da başka, Girne sahilinde başka şekilde yıpranır. İşimizi yaparken bu farkı hesaba katıyoruz.',
+    ],
+    kunye: 'Künye',
+    kurulus: 'Kuruluş',
+    yetkili: 'Yetkili',
+    alan: 'Hizmet alanı',
+    tel: 'Telefon',
+    ilkeH: 'Nasıl çalışıyoruz',
+    ilkeler: [
+      ['Ölçmeden teşhis koymayız', 'Aynı belirti birçok farklı arızadan kaynaklanabilir. Parça değiştirmeden önce basınç, akım ve sensör değerlerini ölçerek arızanın kaynağını buluruz.'],
+      ['Önce bilgi, sonra işlem', 'Ne yapılacağını ve neye mal olacağını onarımdan önce söyleriz. Onayınız olmadan işleme başlamayız.'],
+      ['Kaçağı bulmadan gaz basmayız', 'Gaz eksilmişse sistemde kaçak vardır. Kaçak giderilmeden yapılan dolum, sorunu birkaç ay erteler.'],
+      ['Vakumsuz montaj yapmayız', 'Her montajda sistemi vakuma alır ve kaçak testinden geçiririz. Kısa yoldan yapılan montajın bedelini cihaz birkaç yıl sonra öder.'],
+    ],
+    hizH: 'Verdiğimiz hizmetler',
+    bolH: 'Servis verdiğimiz bölgeler',
+  },
+  en: {
+    title: 'About Us – Air Conditioning Service in North Cyprus',
+    desc: 'Who Kıbrıs Klima Servisi are and how we work: the principles behind our air conditioner installation, servicing and repair across North Cyprus.',
+    h1: 'About us',
+    giris: [
+      'Kıbrıs Klima Servisi provides on-site air conditioning service to homes and businesses across North Cyprus. We cover the full range of work: new installations, seasonal servicing, repairs, regassing, and removal and refitting when you move.',
+      'The island’s climate is hard on air conditioners: dry heat above 40 °C and dust inland, high humidity and salty air on the coast. The same unit wears differently in Nicosia than on the Kyrenia seafront, and we take that into account in how we work.',
+    ],
+    kunye: 'At a glance',
+    kurulus: 'Established',
+    yetkili: 'Contact',
+    alan: 'Coverage',
+    tel: 'Phone',
+    ilkeH: 'How we work',
+    ilkeler: [
+      ['We measure before we diagnose', 'One symptom can have many causes. Before replacing any part we measure pressure, current and sensor values to find the source of the fault.'],
+      ['Information first, work second', 'We tell you what needs doing and what it will cost before the repair. Nothing starts without your approval.'],
+      ['No regas without finding the leak', 'If refrigerant is low, there is a leak. Topping up without fixing it only postpones the problem by a few months.'],
+      ['No installation without a vacuum', 'Every installation is vacuumed and leak-tested. A shortcut on installation day is paid for by the unit a few years later.'],
+    ],
+    hizH: 'What we do',
+    bolH: 'Where we work',
+  },
+}[lang];
+
+const schema = [{ '@type': 'AboutPage', url: new URL(yol.hakkimizda, Astro.site).href, name: m.h1, inLanguage: lang, about: { '@id': `${site.url}/#isletme` } }];
+---
+<Base
+  lang={lang}
+  title={m.title}
+  description={m.desc}
+  alternates={sabitCiftler.hakkimizda}
+  crumbs={[{ ad: t.menu.hakkimizda, yol: yol.hakkimizda }]}
+  schema={schema}
+>
+  <section class="section">
+    <div class="wrap split">
+      <div class="prose">
+        <h1>{m.h1}</h1>
+        {m.giris.map((p) => <p>{p}</p>)}
+      </div>
+      <aside class="panel">
+        <h2>{m.kunye}</h2>
+        <div style="display:grid;gap:.8rem">
+          <div><strong>{site.ad}</strong></div>
+          {site.kurulusYili && <div><strong>{m.kurulus}</strong><br />{site.kurulusYili}</div>}
+          {site.yetkili && <div><strong>{m.yetkili}</strong><br />{site.yetkili}</div>}
+          <div><strong>{m.alan}</strong><br />{bolgeler.map((b) => b.ad).join(', ')}</div>
+          <div><strong>{m.tel}</strong><br /><a href={`tel:${site.telefonE164}`}>{site.telefonGorunen}</a></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section--ice">
+    <div class="wrap">
+      <h2>{m.ilkeH}</h2>
+      <div class="issues">
+        {m.ilkeler.map(([b, x]) => (
+          <div>
+            <h3>{b}</h3>
+            <p>{x}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Gallery lang={lang} />
+
+  <section class="section">
+    <div class="wrap">
+      <h2>{m.hizH}</h2>
+      <ul class="chips">{hizmetler.map((h) => <li><a href={yol.hizmet(h)}>{h.ad}</a></li>)}</ul>
+      <h2 style="margin-top:2.5rem">{m.bolH}</h2>
+      <ul class="chips">{bolgeler.map((b) => <li><a href={yol.bolge(b)}>{t.bolgeLink(b)}</a></li>)}</ul>
+    </div>
+  </section>
+</Base>

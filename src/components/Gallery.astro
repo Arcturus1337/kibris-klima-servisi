@@ -1,0 +1,37 @@
+---
+// Fotoğraf klasöründe görsel varsa "Yaptığımız işlerden" galerisini gösterir.
+import { Image } from 'astro:assets';
+import { galeri, altMetin } from '../data/fotograflar';
+import type { Lang } from '../data/i18n';
+
+interface Props { lang: Lang; ice?: boolean; limit?: number }
+const { lang, ice = false, limit } = Astro.props;
+const liste = limit ? galeri.slice(0, limit) : galeri;
+const baslik = lang === 'en' ? 'From our recent jobs' : 'Yaptığımız işlerden';
+const ust = lang === 'en' ? 'Gallery' : 'Galeri';
+---
+{liste.length > 0 && (
+  <section class={`section ${ice ? 'section--ice' : ''}`}>
+    <div class="wrap">
+      <span class="eyebrow">{ust}</span>
+      <h2>{baslik}</h2>
+      <div class="gallery">
+        {liste.map((f, i) => (
+          <figure>
+            <Image
+              src={f.src}
+              alt={altMetin(f.ad, lang, i + 1)}
+              widths={[400, 800]}
+              sizes="(min-width: 860px) 360px, 100vw"
+              width={800}
+              height={600}
+              fit="cover"
+              loading="lazy"
+              decoding="async"
+            />
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+)}

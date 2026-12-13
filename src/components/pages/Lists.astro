@@ -1,0 +1,70 @@
+---
+// Hizmetler ve Bölgeler liste sayfaları (iki dil, tek bileşen)
+import Base from '../../layouts/Base.astro';
+import { dil, sabitCiftler, type Lang } from '../../data/i18n';
+
+interface Props { lang: Lang; tur: 'hizmetler' | 'bolgeler' }
+const { lang, tur } = Astro.props;
+const { t, yol, hizmetler, bolgeler } = dil(lang);
+
+const m = {
+  tr: {
+    hizmetler: {
+      title: 'Klima Hizmetleri – Kıbrıs Klima Servisi',
+      desc: 'Kuzey Kıbrıs’ta klima montajı, bakımı ve temizliği, arıza onarımı, gaz dolumu ve sökme takma hizmetleri. Her hizmetin kapsamını ve nasıl ilerlediğini inceleyin.',
+      h1: 'Klima Hizmetleri',
+      lead: 'Kuzey Kıbrıs genelinde ev ve iş yerleri için verdiğimiz klima hizmetleri. Her hizmetin kapsamını ve nasıl ilerlediğini kendi sayfasında bulabilirsiniz.',
+    },
+    bolgeler: {
+      title: 'Servis Bölgeleri – Kıbrıs Klima Servisi',
+      desc: 'Kıbrıs Klima Servisi’nin yerinde hizmet verdiği bölgeler: Lefkoşa, Girne, Gazimağusa, İskele, Güzelyurt ve Lefke. Bölgenizi seçip servis verdiğimiz yerleri görün.',
+      h1: 'Servis Bölgeleri',
+      lead: 'Kuzey Kıbrıs’ın altı ilçesinde yerinde klima servisi veriyoruz. Bölgenizi seçerek o bölgede sık görülen sorunları ve servis verdiğimiz yerleşimleri görebilirsiniz.',
+    },
+  },
+  en: {
+    hizmetler: {
+      title: 'Air Conditioning Services – Kıbrıs Klima Servisi',
+      desc: 'Air conditioner installation, servicing and cleaning, repair, regas and relocation in North Cyprus. See what each service includes and how the job goes.',
+      h1: 'Air Conditioning Services',
+      lead: 'Our air conditioning services for homes and businesses across North Cyprus. Each page explains what is included and how the job goes.',
+    },
+    bolgeler: {
+      title: 'Service Areas – Kıbrıs Klima Servisi',
+      desc: 'On-site air conditioning service areas in North Cyprus: Nicosia, Kyrenia, Famagusta, İskele, Güzelyurt and Lefke. Choose your area to see the places we cover.',
+      h1: 'Service Areas',
+      lead: 'We provide on-site air conditioning service in all six districts of North Cyprus. Choose your area to see common local problems and the places we cover.',
+    },
+  },
+}[lang][tur];
+---
+<Base
+  lang={lang}
+  title={m.title}
+  description={m.desc}
+  alternates={sabitCiftler[tur]}
+  crumbs={[{ ad: t.menu[tur], yol: yol[tur] }]}
+>
+  <section class="section">
+    <div class="wrap">
+      <h1>{m.h1}</h1>
+      <p class="lead">{m.lead}</p>
+      <div class="grid" style="margin-top:2rem">
+        {tur === 'hizmetler' && hizmetler.map((h) => (
+          <a class="card" href={yol.hizmet(h)}>
+            <h2 style="font-size:1.2rem">{h.ad}</h2>
+            <p>{h.ozet}</p>
+            <span class="card__more">{t.detay}</span>
+          </a>
+        ))}
+        {tur === 'bolgeler' && bolgeler.map((b) => (
+          <a class="card" href={yol.bolge(b)}>
+            <h2 style="font-size:1.2rem">{t.bolgeLink(b)}</h2>
+            <p>{b.mahalleler.slice(0, 5).join(', ')} {t.veCevresi}</p>
+            <span class="card__more">{t.bolgeSayfasi}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>

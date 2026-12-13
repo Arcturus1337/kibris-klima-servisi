@@ -1,0 +1,204 @@
+---
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import { site, telLink, whatsappLink } from '../data/site';
+import { dil, type Lang } from '../data/i18n';
+
+interface Crumb { ad: string; yol: string }
+interface Props {
+  title: string;
+  description: string;
+  lang?: Lang;
+  // Sayfanın iki dildeki adresi; verilirse hreflang etiketleri ve dil bağlantısı eklenir.
+  alternates?: { tr: string; en: string };
+  crumbs?: Crumb[];
+  schema?: Record<string, unknown>[];
+  noindex?: boolean;
+  ogType?: 'website' | 'article';
+}
+
+const { title, description, lang = 'tr', alternates, crumbs = [], schema = [], noindex = false, ogType = 'website' } = Astro.props;
+const { t, yol, hizmetler, bolgeler } = dil(lang);
+const abs = (p: string) => new URL(p, Astro.site).href;
+const canonical = abs(Astro.url.pathname);
+const buradaki = Astro.url.pathname;
+const digerDil: Lang = lang === 'tr' ? 'en' : 'tr';
+const digerDilYolu = alternates ? alternates[digerDil] : dil(digerDil).yol.ana;
+const saatMetin = lang === 'en' ? site.calismaSaatleriMetinEn : site.calismaSaatleriMetin;
+
+// Her sayfada yer alan işletme şeması (yerel SEO için temel sinyal).
+// Boş bırakılan alanlar şemaya hiç yazılmaz.
+const adresDolu = site.adres.sokak || site.adres.ilce;
+const isletme = {
+  '@type': 'HVACBusiness',
+  '@id': `${site.url}/#isletme`,
+  name: site.ad,
+  url: site.url,
+  description: t.siteAciklama,
+  telephone: site.telefonE164,
+  logo: abs('/logo.png'),
+  image: abs('/og.png'),
+  ...(site.eposta && { email: site.eposta }),
+  ...(adresDolu && {
+    address: {
+      '@type': 'PostalAddress',
+      ...(site.adres.sokak && { streetAddress: site.adres.sokak }),
+      ...(site.adres.ilce && { addressLocality: site.adres.ilce }),
+      ...(site.adres.postaKodu && { postalCode: site.adres.postaKodu }),
+      addressCountry: site.adres.ulkeKodu,
+    },
+  }),
+  ...(site.haritaLinki && { hasMap: site.haritaLinki }),
+  ...(site.konum && {
+    geo: { '@type': 'GeoCoordinates', latitude: site.konum.enlem, longitude: site.konum.boylam },
+  }),
+  areaServed: dil('tr').bolgeler.map((b) => ({ '@type': 'City', name: b.ad })),
+  ...(site.calismaSaatleri.length > 0 && {
+    openingHoursSpecification: site.calismaSaatleri.map((s) => ({
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: s.gunler,
+      opens: s.acilis,
+      closes: s.kapanis,
+    })),
+  }),
+  ...(site.sosyal.length > 0 && { sameAs: site.sosyal }),
+  availableLanguage: ['tr', 'en'],
+};
+
+const tumCrumbs = crumbs.length ? [{ ad: t.anaSayfa, yol: yol.ana }, ...crumbs] : [];
+const breadcrumb = tumCrumbs.length && {
+  '@type': 'BreadcrumbList',
+  itemListElement: tumCrumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.ad, item: abs(c.yol) })),
+};
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [isletme, ...(breadcrumb ? [breadcrumb] : []), ...schema],
+};
+
+const menu = [
+  { ad: t.menu.hizmetler, yol: yol.hizmetler },
+  { ad: t.menu.bolgeler, yol: yol.bolgeler },
+  ...(lang === 'tr' ? [{ ad: t.menu.blog, yol: '/blog/' }] : []),
+  { ad: t.menu.hakkimizda, yol: yol.hakkimizda },
+  { ad: t.menu.iletisim, yol: yol.iletisim },
+];
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {alternates && (
+      <>
+        <link rel="alternate" hreflang="tr" href={abs(alternates.tr)} />
+        <link rel="alternate" hreflang="en" href={abs(alternates.en)} />
+        <link rel="alternate" hreflang="x-default" href={abs(alternates.tr)} />
+      </>
+    )}
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#0b6f8c" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/logo.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:locale" content={lang === 'en' ? 'en_GB' : 'tr_TR'} />
+    <meta property="og:site_name" content={site.ad} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={abs('/og.png')} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <a class="skip" href="#icerik">{t.icerigeGec}</a>
+
+    <header class="header">
+      <div class="wrap header__in">
+        <a class="logo" href={yol.ana} aria-label={`${site.ad} – ${t.anaSayfa}`}>
+          <Icon name="logo" />
+          <span>{site.ad}</span>
+        </a>
+        <nav class="nav" aria-label={t.anaMenu}>
+          <ul>
+            {menu.map((m) => (
+              <li><a href={m.yol} aria-current={buradaki.startsWith(m.yol) ? 'page' : undefined}>{m.ad}</a></li>
+            ))}
+            <li><a class="nav__lang" href={digerDilYolu} hreflang={digerDil} lang={digerDil}>{t.digerDil}</a></li>
+          </ul>
+        </nav>
+        <a class="btn btn--call header__call" href={telLink}><Icon name="phone" /><span>{site.telefonGorunen}</span></a>
+      </div>
+    </header>
+
+    {tumCrumbs.length > 0 && (
+      <nav class="crumbs wrap" aria-label={t.sayfaYolu}>
+        <ol>
+          {tumCrumbs.map((c, i) => (
+            <li>{i < tumCrumbs.length - 1 ? <a href={c.yol}>{c.ad}</a> : <span aria-current="page">{c.ad}</span>}</li>
+          ))}
+        </ol>
+      </nav>
+    )}
+
+    <main id="icerik">
+      <slot />
+    </main>
+
+    <section class="section cta">
+      <div class="wrap">
+        <h2>{t.ctaBaslik}</h2>
+        <p>{t.ctaMetin}</p>
+        <div class="btn-row">
+          <a class="btn btn--call" href={telLink}><Icon name="phone" />{site.telefonGorunen}</a>
+          <a class="btn btn--wa" href={whatsappLink(t.waMesaj)} rel="noopener"><Icon name="whatsapp" />{t.waYaz}</a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="wrap">
+        <div class="footer__grid">
+          <div>
+            <h2>{site.ad}</h2>
+            <p>{t.siteAciklama}</p>
+          </div>
+          <nav aria-label={t.altHizmetler}>
+            <h2>{t.altHizmetler}</h2>
+            <ul>{hizmetler.map((h) => <li><a href={yol.hizmet(h)}>{h.ad}</a></li>)}</ul>
+          </nav>
+          <nav aria-label={t.altBolgeler}>
+            <h2>{t.altBolgeler}</h2>
+            <ul>{bolgeler.map((b) => <li><a href={yol.bolge(b)}>{t.bolgeLink(b)}</a></li>)}</ul>
+          </nav>
+          <div>
+            <h2>{t.altIletisim}</h2>
+            <ul>
+              <li><a href={telLink}>{site.telefonGorunen}</a></li>
+              {site.eposta && <li><a href={`mailto:${site.eposta}`}>{site.eposta}</a></li>}
+              {adresDolu && <li>{[site.adres.sokak, site.adres.ilce].filter(Boolean).join(', ')}</li>}
+              {saatMetin && <li>{saatMetin}</li>}
+              <li><a href={yol.hakkimizda}>{t.menu.hakkimizda}</a></li>
+              <li><a href={yol.iletisim}>{t.iletisimSayfasi}</a></li>
+              <li><a href={digerDilYolu} hreflang={digerDil} lang={digerDil}>{t.digerDil}</a></li>
+            </ul>
+          </div>
+        </div>
+        <p class="footer__bottom">© {new Date().getFullYear()} {site.ad}. {t.haklar}</p>
+      </div>
+    </footer>
+
+    <div class="bar">
+      <a class="btn btn--call" href={telLink}><Icon name="phone" />{t.hemenAra}</a>
+      <a class="btn btn--wa" href={whatsappLink(t.waMesaj)} rel="noopener"><Icon name="whatsapp" />WhatsApp</a>
+    </div>
+  </body>
+</html>

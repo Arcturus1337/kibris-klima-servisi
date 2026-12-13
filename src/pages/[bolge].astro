@@ -1,0 +1,10 @@
+---
+import Region from '../components/pages/Region.astro';
+import { dil } from '../data/i18n';
+
+export function getStaticPaths() {
+  return dil('tr').bolgeler.map((b) => ({ params: { bolge: `${b.slug}-klima-servisi` }, props: { b } }));
+}
+const { b } = Astro.props;
+---
+<Region lang="tr" b={b} />

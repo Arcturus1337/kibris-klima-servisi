@@ -1,0 +1,106 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../Icon.astro';
+import { site, telLink, whatsappLink, type Hizmet } from '../../data/site';
+import { dil, hizmetCiftleri, type Lang } from '../../data/i18n';
+
+interface Props { lang: Lang; h: Hizmet }
+const { lang, h } = Astro.props;
+const { t, yol, hizmetler, bolgeler } = dil(lang);
+const diger = hizmetler.filter((x) => x.slug !== h.slug);
+
+const schema = [
+  {
+    '@type': 'Service',
+    name: h.ad,
+    serviceType: h.ad,
+    description: h.aciklama,
+    url: new URL(yol.hizmet(h), Astro.site).href,
+    inLanguage: lang,
+    provider: { '@id': `${site.url}/#isletme` },
+    areaServed: bolgeler.map((b) => ({ '@type': 'City', name: b.ad })),
+  },
+  {
+    '@type': 'FAQPage',
+    mainEntity: h.sss.map((s) => ({
+      '@type': 'Question',
+      name: s.soru,
+      acceptedAnswer: { '@type': 'Answer', text: s.cevap },
+    })),
+  },
+];
+---
+<Base
+  lang={lang}
+  title={h.baslik}
+  description={h.aciklama}
+  alternates={hizmetCiftleri(h.key!)}
+  crumbs={[{ ad: t.menu.hizmetler, yol: yol.hizmetler }, { ad: h.ad, yol: yol.hizmet(h) }]}
+  schema={schema}
+>
+  <section class="section">
+    <div class="wrap split">
+      <div class="prose">
+        <h1>{h.ad}</h1>
+        {h.giris.map((p) => <p>{p}</p>)}
+        <div class="btn-row">
+          <a class="btn btn--call" href={telLink}><Icon name="phone" />{site.telefonGorunen}</a>
+          <a class="btn btn--wa" href={whatsappLink(t.waHizmet(h))} rel="noopener"><Icon name="whatsapp" />{t.waYaz}</a>
+        </div>
+      </div>
+      <aside class="panel">
+        <h2>{t.kapsam}</h2>
+        <ul class="checklist">{h.kapsam.map((k) => <li>{k}</li>)}</ul>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section--ice">
+    <div class="wrap">
+      <h2>{t.nasil(h)}</h2>
+      <ol class="steps">
+        {h.surec.map((s) => <li><strong>{s.adim}</strong><span>{s.detay}</span></li>)}
+      </ol>
+    </div>
+  </section>
+
+  {h.ek && h.ek.length > 0 && (
+    <section class="section">
+      <div class="wrap extra">
+        {h.ek.map((e) => (
+          <div>
+            <h2>{e.baslik}</h2>
+            {e.paragraflar.map((p) => <p>{p}</p>)}
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="section section--ice">
+    <div class="wrap">
+      <h2>{t.sss}</h2>
+      <div class="faq">
+        {h.sss.map((s) => (
+          <details>
+            <summary>{s.soru}</summary>
+            <p>{s.cevap}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>{t.hizmetBolgeleri(h)}</h2>
+      <ul class="chips">
+        {bolgeler.map((b) => <li><a href={yol.bolge(b)}>{b.ad}</a></li>)}
+      </ul>
+      <h2 style="margin-top:2.5rem">{t.digerHizmetler}</h2>
+      <ul class="chips">
+        {diger.map((d) => <li><a href={yol.hizmet(d)}>{d.ad}</a></li>)}
+      </ul>
+    </div>
+  </section>
+</Base>

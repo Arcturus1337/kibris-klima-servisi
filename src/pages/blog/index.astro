@@ -1,0 +1,26 @@
+---
+import Base from '../../layouts/Base.astro';
+import { yazilar, tarihMetin } from '../../data/blog';
+---
+<Base
+  title="Klima Rehberleri ve Blog – Kıbrıs Klima Servisi"
+  description="Klima bakımı, sık görülen arızalar ve elektrik tasarrufu üzerine, Kıbrıs iklimine göre yazılmış pratik rehberler. Su akıtma, soğutmama ve bakım takvimi."
+  crumbs={[{ ad: 'Blog', yol: '/blog/' }]}
+>
+  <section class="section">
+    <div class="wrap">
+      <h1>Blog</h1>
+      <p class="lead">Klima bakımı, sık görülen arızalar ve elektrik tasarrufu üzerine, Kıbrıs koşullarına göre yazılmış pratik rehberler.</p>
+      <div class="postlist">
+        {yazilar.map((y) => (
+          <a class="card" href={y.yol}>
+            <time datetime={y.tarih}>{tarihMetin(y.tarih)}</time>
+            <h2 style="font-size:1.25rem">{y.baslik}</h2>
+            <p>{y.aciklama}</p>
+            <span class="card__more">Yazıyı oku →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>

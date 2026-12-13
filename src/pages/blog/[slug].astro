@@ -1,0 +1,58 @@
+---
+import Base from '../../layouts/Base.astro';
+import { site } from '../../data/site';
+import { yazilar, tarihMetin } from '../../data/blog';
+
+export function getStaticPaths() {
+  return yazilar.map((y) => ({ params: { slug: y.slug }, props: { y } }));
+}
+const { y } = Astro.props;
+const { Content } = y;
+const diger = yazilar.filter((x) => x.slug !== y.slug).slice(0, 3);
+const url = new URL(y.yol, Astro.site).href;
+
+const schema = [
+  {
+    '@type': 'BlogPosting',
+    headline: y.baslik,
+    description: y.aciklama,
+    datePublished: y.tarih,
+    dateModified: y.guncelleme ?? y.tarih,
+    inLanguage: 'tr',
+    mainEntityOfPage: url,
+    image: new URL('/og.png', Astro.site).href,
+    author: { '@id': `${site.url}/#isletme` },
+    publisher: { '@id': `${site.url}/#isletme` },
+  },
+];
+---
+<Base
+  title={y.baslik}
+  description={y.aciklama}
+  crumbs={[{ ad: 'Blog', yol: '/blog/' }, { ad: y.baslik, yol: y.yol }]}
+  schema={schema}
+  ogType="article"
+>
+  <article class="section">
+    <div class="wrap article">
+      <h1>{y.baslik}</h1>
+      <p class="article__meta"><time datetime={y.tarih}>{tarihMetin(y.tarih)}</time> · {site.ad}</p>
+      <Content />
+    </div>
+  </article>
+
+  <section class="section section--ice">
+    <div class="wrap">
+      <h2>Diğer yazılar</h2>
+      <div class="grid" style="margin-top:1.5rem">
+        {diger.map((d) => (
+          <a class="card" href={d.yol}>
+            <h3>{d.baslik}</h3>
+            <p>{d.aciklama}</p>
+            <span class="card__more">Yazıyı oku →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>

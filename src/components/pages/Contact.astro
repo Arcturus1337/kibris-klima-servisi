@@ -1,0 +1,91 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../Icon.astro';
+import { site, telLink, whatsappLink } from '../../data/site';
+import { dil, sabitCiftler, type Lang } from '../../data/i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const { t, yol, bolgeler } = dil(lang);
+const saat = lang === 'en' ? site.calismaSaatleriMetinEn : site.calismaSaatleriMetin;
+const adres = [site.adres.sokak, [site.adres.postaKodu, site.adres.ilce].filter(Boolean).join(' ')].filter(Boolean);
+
+const m = {
+  tr: {
+    title: 'İletişim – Kıbrıs Klima Servisi',
+    desc: 'Kıbrıs Klima Servisi iletişim bilgileri. Klima montajı, bakımı ve tamiri için telefonla arayın veya WhatsApp’tan yazın.',
+    h1: 'İletişim',
+    lead: 'Servis talebi için en hızlı yol telefon veya WhatsApp. Cihazın markasını, bulunduğunuz bölgeyi ve yaşadığınız sorunu iletmeniz yeterli.',
+    ipucuH: 'Ararken hazır bulundurun',
+    ipucu: ['Klimanın markası ve varsa modeli', 'Bulunduğunuz bölge ve yerleşim', 'Sorunun ne zaman ve nasıl başladığı', 'Ekranda görünen hata kodu veya yanıp sönen ışık'],
+    bolge: 'Servis bölgeleri',
+    bilgi: 'İşletme bilgileri',
+    tel: 'Telefon', wa: 'WhatsApp', eposta: 'E-posta', adres: 'Adres', saat: 'Çalışma saatleri', alan: 'Hizmet alanı',
+    alanMetin: 'Kuzey Kıbrıs geneli, yerinde servis',
+    ulke: 'Kuzey Kıbrıs',
+    harita: 'Google Haritalar’da aç',
+  },
+  en: {
+    title: 'Contact – Kıbrıs Klima Servisi',
+    desc: 'Contact Kıbrıs Klima Servisi. Call or message on WhatsApp for air conditioner installation, servicing and repair in North Cyprus.',
+    h1: 'Contact',
+    lead: 'The quickest way to book is by phone or WhatsApp. Tell us the brand of the unit, where you are and what is wrong.',
+    ipucuH: 'Have this ready when you call',
+    ipucu: ['Brand of the unit, and model if you know it', 'Your area and town or village', 'When and how the problem started', 'Any error code or flashing light on the display'],
+    bolge: 'Service areas',
+    bilgi: 'Business details',
+    tel: 'Phone', wa: 'WhatsApp', eposta: 'Email', adres: 'Address', saat: 'Opening hours', alan: 'Coverage',
+    alanMetin: 'All of North Cyprus, on-site service',
+    ulke: 'North Cyprus',
+    harita: 'Open in Google Maps',
+  },
+}[lang];
+
+const schema = [{ '@type': 'ContactPage', url: new URL(yol.iletisim, Astro.site).href, name: m.h1, inLanguage: lang }];
+---
+<Base
+  lang={lang}
+  title={m.title}
+  description={m.desc}
+  alternates={sabitCiftler.iletisim}
+  crumbs={[{ ad: t.menu.iletisim, yol: yol.iletisim }]}
+  schema={schema}
+>
+  <section class="section">
+    <div class="wrap split">
+      <div class="prose">
+        <h1>{m.h1}</h1>
+        <p class="lead">{m.lead}</p>
+        <div class="btn-row">
+          <a class="btn btn--call" href={telLink}><Icon name="phone" />{site.telefonGorunen}</a>
+          <a class="btn btn--wa" href={whatsappLink(t.waMesaj)} rel="noopener"><Icon name="whatsapp" />{t.waYaz}</a>
+        </div>
+
+        <h2 style="margin-top:2.5rem">{m.ipucuH}</h2>
+        <ul class="checklist">{m.ipucu.map((x) => <li>{x}</li>)}</ul>
+
+        <h2 style="margin-top:2.5rem">{m.bolge}</h2>
+        <ul class="chips">
+          {bolgeler.map((b) => <li><a href={yol.bolge(b)}>{b.ad}</a></li>)}
+        </ul>
+      </div>
+
+      <aside class="panel">
+        <h2>{m.bilgi}</h2>
+        <address style="font-style:normal;display:grid;gap:.8rem">
+          <div><strong>{m.tel}</strong><br /><a href={telLink}>{site.telefonGorunen}</a></div>
+          <div><strong>{m.wa}</strong><br /><a href={whatsappLink(t.waMesaj)} rel="noopener">{site.telefonGorunen}</a></div>
+          {site.eposta && <div><strong>{m.eposta}</strong><br /><a href={`mailto:${site.eposta}`}>{site.eposta}</a></div>}
+          {adres.length > 0 && (
+            <div>
+              <strong>{m.adres}</strong><br />{[...adres, m.ulke].join(', ')}
+              {site.haritaLinki && <><br /><a href={site.haritaLinki} rel="noopener">{m.harita}</a></>}
+            </div>
+          )}
+          {saat && <div><strong>{m.saat}</strong><br />{saat}</div>}
+          <div><strong>{m.alan}</strong><br />{m.alanMetin}</div>
+        </address>
+      </aside>
+    </div>
+  </section>
+</Base>
