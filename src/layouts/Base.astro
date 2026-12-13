@@ -127,7 +127,12 @@ const menu = [
           <Icon name="logo" />
           <span>{site.ad}</span>
         </a>
-        <nav class="nav" aria-label={t.anaMenu}>
+        <a class="btn btn--call header__call" href={telLink}><Icon name="phone" /><span>{site.telefonGorunen}</span></a>
+        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label={t.menuAc}>
+          <svg class="bars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          <svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+        <nav class="nav" id="menu" aria-label={t.anaMenu}>
           <ul>
             {menu.map((m) => (
               <li><a href={m.yol} aria-current={buradaki.startsWith(m.yol) ? 'page' : undefined}>{m.ad}</a></li>
@@ -135,7 +140,6 @@ const menu = [
             <li><a class="nav__lang" href={digerDilYolu} hreflang={digerDil} lang={digerDil}>{t.digerDil}</a></li>
           </ul>
         </nav>
-        <a class="btn btn--call header__call" href={telLink}><Icon name="phone" /><span>{site.telefonGorunen}</span></a>
       </div>
     </header>
 
@@ -195,6 +199,17 @@ const menu = [
         <p class="footer__bottom">© {new Date().getFullYear()} {site.ad}. {t.haklar}</p>
       </div>
     </footer>
+
+    <script is:inline>
+      (function () {
+        var b = document.querySelector('.menu-btn'), n = document.getElementById('menu');
+        if (!b || !n) return;
+        function set(open) { n.classList.toggle('is-open', open); b.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+        b.addEventListener('click', function () { set(!n.classList.contains('is-open')); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
+        document.addEventListener('click', function (e) { if (!e.target.closest('.header')) set(false); });
+      })();
+    </script>
 
     <div class="bar">
       <a class="btn btn--call" href={telLink}><Icon name="phone" />{t.hemenAra}</a>

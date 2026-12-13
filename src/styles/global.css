@@ -26,6 +26,8 @@ body {
   padding-bottom: 4.25rem; /* mobil sabit çubuk için yer */
 }
 img, svg { max-width: 100%; height: auto; display: block; }
+h1, h2, h3, p, li, a, summary { overflow-wrap: break-word; }
+main, .footer, .cta { overflow-x: clip; }
 a { color: var(--brand); text-underline-offset: 3px; }
 a:hover { color: var(--brand-dark); }
 :focus-visible { outline: 3px solid var(--cta); outline-offset: 2px; border-radius: 4px; }
@@ -66,23 +68,41 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 .btn-row { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
 
 /* ── Üst bilgi ── */
-.header { border-bottom: 1px solid var(--line); background: #fff; }
-.header__in { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.25rem; }
-.logo { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 800; font-size: 1.1rem; color: var(--ink); text-decoration: none; letter-spacing: -0.02em; }
-.logo svg { width: 2rem; height: 2rem; }
-.header__in { flex-wrap: wrap; }
-.nav { order: 3; width: 100%; margin: 0 -1.25rem; padding: 0 1.25rem; width: calc(100% + 2.5rem); overflow-x: auto; scrollbar-width: none; border-top: 1px solid var(--line); }
-.nav::-webkit-scrollbar { display: none; }
-.nav ul { display: flex; gap: 1.4rem; list-style: none; margin: 0; padding: 0; white-space: nowrap; }
-.nav a { display: block; color: var(--ink); text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 0.7rem 0; }
-.nav a:hover, .nav a[aria-current='page'] { color: var(--brand); }
-.nav__lang { color: var(--ink-soft) !important; }
+.header { position: sticky; top: 0; z-index: 40; border-bottom: 1px solid var(--line); background: #fff; }
+.header__in { display: flex; align-items: center; gap: 0.75rem; min-height: 4rem; }
+.logo { display: inline-flex; align-items: center; gap: 0.6rem; margin-right: auto; font-weight: 800; font-size: 1.05rem; color: var(--ink); text-decoration: none; letter-spacing: -0.02em; white-space: nowrap; }
+.logo svg { width: 2rem; height: 2rem; flex: none; }
 .header .btn { min-height: 2.6rem; padding: 0.45rem 1rem; font-size: 0.95rem; white-space: nowrap; }
 /* Dar ekranda alttaki sabit çubuk aynı işi görür */
-@media (max-width: 520px) { .header__call { display: none; } }
+@media (max-width: 560px) { .header__call { display: none; } }
+
+/* Hamburger düğmesi */
+.menu-btn {
+  display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; flex: none; padding: 0;
+  border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); cursor: pointer;
+}
+.menu-btn svg { width: 1.4rem; height: 1.4rem; }
+.menu-btn .x { display: none; }
+.menu-btn[aria-expanded='true'] .x { display: block; }
+.menu-btn[aria-expanded='true'] .bars { display: none; }
+
+/* Mobil: açılır menü paneli */
+.nav { display: none; position: absolute; left: 0; right: 0; top: 100%; background: #fff; border-bottom: 1px solid var(--line); box-shadow: 0 16px 24px -16px rgba(11, 42, 60, 0.35); max-height: calc(100dvh - 4rem); overflow-y: auto; }
+.nav.is-open { display: block; }
+.nav ul { list-style: none; margin: 0; padding: 0.25rem 1.25rem 0.75rem; }
+.nav li + li { border-top: 1px solid var(--line); }
+.nav a { display: flex; align-items: center; min-height: 3.25rem; color: var(--ink); text-decoration: none; font-weight: 650; font-size: 1.05rem; }
+.nav a:hover, .nav a[aria-current='page'] { color: var(--brand); }
+.nav__lang { color: var(--ink-soft) !important; font-weight: 500 !important; }
+
+/* Masaüstü: yatay menü, hamburger yok */
 @media (min-width: 980px) {
-  .header__in { flex-wrap: nowrap; }
-  .nav { order: 0; width: auto; margin: 0; padding: 0; border: 0; overflow: visible; }
+  .header__in { min-height: 4.25rem; gap: 1.5rem; }
+  .menu-btn { display: none; }
+  .nav { display: block; position: static; border: 0; box-shadow: none; max-height: none; overflow: visible; }
+  .nav ul { display: flex; gap: 1.5rem; padding: 0; }
+  .nav li + li { border: 0; }
+  .nav a { min-height: 0; padding: 0.5rem 0; font-size: 0.97rem; font-weight: 600; white-space: nowrap; }
 }
 
 /* ── Hero ── */
