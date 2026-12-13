@@ -1,0 +1,10 @@
+// Cloudflare ayarı: derlenen dist/ klasörünü statik site olarak yayınlar.
+{
+  "name": "kibris-klima-servisi",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Bulunamayan adreslerde dist/404.html gösterilir.
+    "not_found_handling": "404-page"
+  }
+}
